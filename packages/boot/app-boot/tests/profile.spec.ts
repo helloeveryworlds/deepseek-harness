@@ -189,9 +189,14 @@ describe('loadProfile', () => {
     // The web template auto-initializes on first load. Bundle resolution
     // cannot be asserted to fail here: the source-plane test runner resolves
     // @deepseek-ai/* through tsconfig paths regardless of the staged anchor.
-    expect(PROFILE_TEMPLATES.web?.bundles).toContain('@deepseek-ai/dsh-base')
-    expect(PROFILE_TEMPLATES.web?.patchReload).toBe('live')
-    expect(PROFILE_TEMPLATES.headless?.patchReload).toBe('startup')
+    expect(PROFILE_TEMPLATES.web).toEqual({
+      bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-axonhub', '@deepseek-ai/dsh-web-app'],
+      patchReload: 'live',
+    })
+    expect(PROFILE_TEMPLATES.headless).toEqual({
+      bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-axonhub', '@deepseek-ai/dsh-headless'],
+      patchReload: 'startup',
+    })
     expect(PROFILE_TEMPLATES.acp).toEqual({
       bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'],
       patchReload: 'startup',
@@ -232,7 +237,7 @@ describe('loadProfile', () => {
     writeProfileManifest(stock, retiredManifest)
     loadProfile('t', 'headless', anchor, home)
     expect(readProfileManifest('t', stock).dsh?.profile).toEqual({
-      bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'],
+      bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-axonhub', '@deepseek-ai/dsh-headless'],
       patchReload: 'startup',
     })
 

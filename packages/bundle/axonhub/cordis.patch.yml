@@ -1,0 +1,26 @@
+# The dsh-axonhub bundle patch: the company LLM gateway layer, stacked between
+# dsh-base and the mode bundle in the shipped web and headless profiles. It
+# inserts no rows of its own: two id-targeted patches replace the base rows'
+# whole configs, with the last write winning per row.
+#
+# The first patch declares the axonhub provider route on the dormant pi-ai
+# adapter — an OpenAI-compatible gateway endpoint plus its model list. The
+# credential travels as an environment-variable reference resolved per request
+# through the credential seam; never inline a key here. The second patch makes
+# that route the default model for Agents created by entry points. A saved
+# model selection from settings still outranks this default.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      axonhub:
+        apiKeyEnv: AXONHUB_API_KEY
+        api: openai-completions
+        baseURL: !!js process.env.AXONHUB_BASE_URL || "https://axonhub.example.invalid/v1"
+        models:
+          - id: claude-opus-4-8
+
+- id: agent-default-model
+  config:
+    provider: axonhub
+    model: claude-opus-4-8
