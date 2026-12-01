@@ -21,7 +21,7 @@ describe('dsh-axonhub bundle', () => {
             displayName: 'AxonHub',
             apiKeyEnv: 'AXONHUB_API_KEY',
             api: 'openai-completions',
-            baseURL: { __jsExpr: 'process.env.AXONHUB_BASE_URL || "https://axonhub.example.invalid/v1"' },
+            baseURL: 'https://axonhub.example.invalid/v1',
             models: [{ id: model }],
           },
         }],

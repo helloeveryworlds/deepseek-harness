@@ -25,7 +25,19 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Set `AXONHUB_BASE_URL` to your gateway’s OpenAI-compatible API root and set `AXONHUB_API_KEY` before launching. Both variables can be set in `$DSH_HOME/.env`. The model defaults to `claude-opus-5`; set `AXONHUB_MODEL` to another gateway model ID to change the default. A model selection saved in settings takes precedence.
+Set `AXONHUB_API_KEY` in the environment or in `$DSH_HOME/.env`. In `$DSH_HOME/cordis.patch.yml`, replace the example `baseURL` below with your gateway’s OpenAI-compatible API root. The model defaults to `claude-opus-5`. Set `AXONHUB_MODEL` to another gateway model ID and restart to change the default. A model selection saved in settings takes precedence.
+
+```yaml
+- id: llm-pi-ai-axonhub
+  config:
+    provider: axonhub
+    displayName: AxonHub
+    apiKeyEnv: AXONHUB_API_KEY
+    api: openai-completions
+    baseURL: https://axonhub.example.invalid/v1
+    models:
+      - id: !!js process.env.AXONHUB_MODEL || "claude-opus-5"
+```
 
 ### A minimal custom profile
 

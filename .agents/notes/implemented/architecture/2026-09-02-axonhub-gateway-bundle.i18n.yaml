@@ -9,8 +9,11 @@
   en: cf64fc3a867a2eef
   zh: 2ac53908c96052ae
 /agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route/decision:
-  en: f80e1ea75eeff026
-  zh: d2e85a3deae4ce27
+  en: 66da91c5638a9181
+  zh: 5d698d1ad4ef6145
+/agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route/alternatives-considered:
+  en: ba73be4311365db2
+  zh: 81e5bd4d77ff7764
 /agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route/consequences:
   en: 9281e6f2fe52c5cb
   zh: 5093cc534f8d7f39

@@ -12,7 +12,11 @@ Status: implemented
 
 AxonHub 组合包位于 `dsh-base` 和 Web 或 headless 模式组合包之间。它通过 `dsh-llm-pi-ai/provider` 添加一条 provider 行，并在 `agent-default-model` 中选用该路由。独立的 provider 行保留共享适配器中供其他路由使用的 provider 字典。
 
-安装从 `AXONHUB_BASE_URL` 和 `AXONHUB_API_KEY` 读取网关地址和凭据。`AXONHUB_MODEL` 同时指定路由的模型 ID 和对应的默认模型。配置细节见 [组合包文档](../../../../packages/bundle/axonhub/README.zh.md)。
+本机的 Harness home patch 提供网关地址。`AXONHUB_API_KEY` 提供凭据，`AXONHUB_MODEL` 指定 provider 和默认选项的模型 ID。配置细节见 [组合包文档](../../../../packages/bundle/axonhub/README.zh.md)。
+
+## Alternatives considered
+
+修改 `dsh-base` 会让 fork 的部署默认值进入上游共享组合包。独立组合包把改动限定在选用它的 profile。
 
 ## Consequences
 

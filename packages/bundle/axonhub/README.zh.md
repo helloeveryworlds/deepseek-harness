@@ -25,7 +25,19 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-启动前将 `AXONHUB_BASE_URL` 设为网关的 OpenAI 兼容 API 根地址，并设置 `AXONHUB_API_KEY`。两个变量都可以写在 `$DSH_HOME/.env`。默认模型为 `claude-opus-5`。设置 `AXONHUB_MODEL` 可切换到网关提供的其他模型 ID。设置中保存的模型选择优先。
+在环境中或 `$DSH_HOME/.env` 中设置 `AXONHUB_API_KEY`。将下方示例的 `baseURL` 替换为网关的 OpenAI 兼容 API 根地址，并保存到 `$DSH_HOME/cordis.patch.yml`。默认模型为 `claude-opus-5`。设置 `AXONHUB_MODEL` 并重启即可切换到网关的其他模型 ID。设置中保存的模型选择优先。
+
+```yaml
+- id: llm-pi-ai-axonhub
+  config:
+    provider: axonhub
+    displayName: AxonHub
+    apiKeyEnv: AXONHUB_API_KEY
+    api: openai-completions
+    baseURL: https://axonhub.example.invalid/v1
+    models:
+      - id: !!js process.env.AXONHUB_MODEL || "claude-opus-5"
+```
 
 ### 最小自定义 profile
 
