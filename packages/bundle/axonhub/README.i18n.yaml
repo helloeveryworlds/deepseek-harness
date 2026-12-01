@@ -1,6 +1,52 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/axonhub/README.md
-README.md: b9920302b47394910542467e93bd5dcf7c37b6d5
-README.zh.md: c7d5e7ccb6f1140cac40f83ebd8938cd529d6c28
+/:
+  en: 951c6ac847760cf6
+  zh: 63603f31fb4ead4f
+/deepseek-ai-dsh-axonhub:
+  en: e72df0c91421e3e6
+  zh: c589d62db01241cf
+/deepseek-ai-dsh-axonhub/summary:
+  en: 1bc738f64c428b18
+  zh: 83da478c61b103fb
+/deepseek-ai-dsh-axonhub/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-axonhub/use-this-package:
+  en: cc0e2bcaab76df66
+  zh: 3855502b57a03bf9
+/deepseek-ai-dsh-axonhub/use-this-package/a-minimal-custom-profile:
+  en: b0a802934e3796e0
+  zh: 0949e918a3a14e37
+/deepseek-ai-dsh-axonhub/use-this-package/what-you-get:
+  en: 287f6fbad868358e
+  zh: d2f8907ac99c7fd1
+/deepseek-ai-dsh-axonhub/understand-the-implementation:
+  en: 2739b9e4ef88ecce
+  zh: 2644bf11a2f14a0c
+/deepseek-ai-dsh-axonhub/understand-the-implementation/composition-mechanics:
+  en: d2eba0874cf6bb5a
+  zh: b730b5bab17897ae
+/deepseek-ai-dsh-axonhub/understand-the-implementation/source-map:
+  en: 22685e92b8ab4978
+  zh: 0d69f63a435b77f7
+/deepseek-ai-dsh-axonhub/understand-the-implementation/invariant-ownership:
+  en: a2c0a87d1982c4d8
+  zh: a13c5a93d6700bab
+/deepseek-ai-dsh-axonhub/further-exploration:
+  en: f11d457401ca28d1
+  zh: e596e378737c8f0a
+/deepseek-ai-dsh-axonhub/model-experience:
+  en: 9cb2d0dccf57aa64
+  zh: f297ff2d7af5f041
+/deepseek-ai-dsh-axonhub/model-experience/kv-cache-effect:
+  en: 7112455a0105a6cb
+  zh: 931ddb5744d3a765
+/deepseek-ai-dsh-axonhub/known-limitations-and-deferred-work:
+  en: 392ea18de4506061
+  zh: fd72b3338dea6c25
+/deepseek-ai-dsh-axonhub/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

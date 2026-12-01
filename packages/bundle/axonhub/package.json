@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-axonhub",
-  "description": "The axonhub company-gateway profile layer: routes the default model of the shipped web and headless profiles through the axonhub OpenAI-compatible gateway",
-  "version": "0.1.2-alpha.4",
+  "description": "AxonHub model routing for the Web and headless profiles",
+  "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"
   },
@@ -34,9 +34,12 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:^"
+    "@deepseek-ai/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:^"
+    "@deepseek-ai/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-llm-pi-ai": "workspace:*"
   }
 }

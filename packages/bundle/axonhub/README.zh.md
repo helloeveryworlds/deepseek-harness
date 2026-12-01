@@ -1,5 +1,5 @@
 ---
-description: "随附 web 与 headless dsh profile 的 axonhub 公司网关层：通过 axonhub OpenAI 兼容网关提供默认模型访问，供用户组合或定制 profile。"
+description: "为 Web 和 headless profile 提供经由 OpenAI 兼容网关的 AxonHub 模型路由。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`dsh-axonhub` 把 profile 的模型路由指向公司 axonhub 网关：一个经 pi-ai 多 provider 适配器接入的 OpenAI 兼容端点，默认模型为 `claude-opus-4-8`。随发行版交付的 `web` 与 `headless` profile 已在 [`dsh-base`](../base/README.zh.md) 与各自的模式组合包之间包含这一层，因此新建的 profile 开箱即走 axonhub。网关在仓库与 profile 中都不留下密钥：每个请求都通过凭据 seam 解析 `AXONHUB_API_KEY` 环境变量。要让某个 profile 走别的路由，编辑它的 `dsh.profile.bundles` 列表，或在 profile 自己的 patch 中覆盖同样的两行。
+`dsh-axonhub` 为 fork 的 `web` 和 `headless` profile 添加 AxonHub 路由。组合包位于 [`dsh-base`](../base/README.zh.md) 和各模式组合包之间，并将 AxonHub 设为默认 provider。
 
 ## 目录
 
@@ -25,11 +25,11 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-你会自动获得网关路由：随发行版交付的 `web` 与 `headless` profile 依次组合 `dsh-base`、本组合包、模式组合包，首次使用时会为你创建这些 profile。启动前导出 `AXONHUB_BASE_URL` 和 `AXONHUB_API_KEY`，默认模型即可工作；设置中已保存的模型选择仍优先于这里的默认值。
+启动前将 `AXONHUB_BASE_URL` 设为网关的 OpenAI 兼容 API 根地址，并设置 `AXONHUB_API_KEY`。两个变量都可以写在 `$DSH_HOME/.env`。默认模型为 `claude-opus-5`。设置 `AXONHUB_MODEL` 可切换到网关提供的其他模型 ID。设置中保存的模型选择优先。
 
 ### 最小自定义 profile
 
-要为自定义 profile 添加网关路由，把本组合包列在 `@deepseek-ai/dsh-base` 之后——它的 patch 改写的是 base 的行，因此这些行必须先存在：
+要给自定义 profile 添加路由，把 `@deepseek-ai/dsh-axonhub` 列在 `@deepseek-ai/dsh-base` 之后，以使用共享适配器和默认模型行：
 
 ```json
 {
@@ -43,11 +43,11 @@ kind: "package-bundle"
 }
 ```
 
-内置组合包从 dsh 安装目录解析；`dsh plugin --profile <name> add @deepseek-ai/dsh-axonhub` 会把这一层记录进已有 profile。profile 约定见 [app-boot 的 profile 章节](../../boot/app-boot/README.zh.md)。
+启动器从 fork 的安装目录解析本组合包。profile 组合方式见 [app-boot 的 profile 章节](../../boot/app-boot/README.zh.md)。
 
 ### 你得到什么
 
-这一层恰好改动两个 base 行。`llm-pi-ai` 行获得一条 `axonhub` provider 路由——协议 `openai-completions`、由 `AXONHUB_BASE_URL` 提供的端点、模型列表 `claude-opus-4-8`、凭据引用 `AXONHUB_API_KEY`——而 `agent-default-model` 行把 `axonhub`/`claude-opus-4-8` 选为与传输无关的默认值。其余一切——工具、会话、权限——仍由 [dsh-base](../base/README.zh.md) 提供；该路由的请求行为属于 [dsh-llm-pi-ai](../../llm/llm-pi-ai/README.zh.md)。
+组合包添加采用 `openai-completions` 协议的 `axonhub` provider 行，并在 `agent-default-model` 中选用它。[dsh-llm-pi-ai](../../llm/llm-pi-ai/README.zh.md) 负责发送请求并解析 `AXONHUB_API_KEY` 凭据引用。
 
 -----
 
@@ -57,24 +57,24 @@ kind: "package-bundle"
 <details>
 <summary>实现细节——点击展开</summary>
 
-本组合包是一份静态 patch 文档：两个按 id 定向的 patch，应用在 [`dsh-base`](../base/README.zh.md) 插入的行之上。它不挂载任何服务、不发出任何事件、也不持有任何可变状态；每个被改写行所属的包负责该行的行为与不变式。
+本组合包提供一份 YAML patch，用于插入 provider 行并调整 base 的默认模型选择。
 
 ### 组合机制
 
-patch 会替换目标行的整个 `config`，而不是合并进它；这一层必须位于 `dsh-base` 之后，使其写入覆盖 base 行、同时让位于用户的 profile `cordis.patch.yml`。设置中的 `llm-pi-ai:` 小节会按 provider 合并到这一组合基底之上，已保存的默认模型选择也优先于被改写的默认值。patch 及其设计依据以行内注释写在 [`cordis.patch.yml`](cordis.patch.yml) 里。
+独立的 provider 行保留适配器中已有的其他 provider。后续的 profile patch 可以替换任一行的完整配置。
 
 ### 源码地图
 
 | 文件 | 职责 |
 |---|---|
-| [`cordis.patch.yml`](cordis.patch.yml) | 组合包的实体：两条网关 patch 条目，附以行内注释说明依据 |
+| [`cordis.patch.yml`](cordis.patch.yml) | Provider 行和默认模型 patch |
 | [`src/index.ts`](src/index.ts) | 包入口；不携带任何运行时 API |
-| — | 不发布运行时不变式伴生入口；本包是静态 patch 列表载体（一份改写其他包所属行的 YAML 文档），不挂载服务、不发出事件，也没有可审计的可变关系。每个被改写行所属的包负责该行的不变式。 |
-| [`tests/axonhub.spec.ts`](tests/axonhub.spec.ts) | manifest 声明与无密钥 patch 检查 |
+| — | 已挂载的插件各自负责运行时不变式。 |
+| [`tests/axonhub.spec.ts`](tests/axonhub.spec.ts) | 组合包 manifest、provider 行及默认模型的一致性 |
 
 ### 不变式归属
 
-不发布不变式伴生入口，因为本包是静态 patch 列表载体：每个被改写行所属的包负责其不变式，组合包自身没有任何可审计的可变关系。
+组合包负责组合。适配器和默认模型插件各自负责运行时不变式。
 
 </details>
 
@@ -96,22 +96,22 @@ patch 会替换目标行的整个 `config`，而不是合并进它；这一层�
 <a id="model-experience"></a>
 ## 模型体验
 
-通过每个被改写行所属的包间接产生影响，由各包负责其行的模型可见行为。
+模型体验由组合选定的 provider 和模型间接决定。
 
 #### KV Cache 影响
 
-组合包本身不添加任何请求前缀；每个被改写行所属的包负责各自的缓存影响。
+Provider 和选定模型决定请求缓存行为。
 
 ## 已知限制与延期工作
 
 <a id="known-limitations-and-deferred-work"></a>
 
 
-这些限制告诉你网关层何时需要额外注意。它们是当前包约束，不是通用对比或任务积压。
+网关须提供配置所指定的模型 ID。
 
-- **覆盖会替换整个设置块**——后续的 patch 条目会替换目标的整个配置，因此你的覆盖必须重述每个想保留的设置；不会自动合并。
-- **缺密钥失败的是请求，不是启动**——未设置 `AXONHUB_API_KEY` 时路由仍会挂载，随后每个模型请求以 `MISSING_CREDENTIAL` 失败；请在启动前导出该变量。
-- **网关必须提供所声明的模型**——patch 断言端点讲 `openai-completions` 协议并提供 `claude-opus-4-8`；偏离这一点的网关会在 provider 处失败请求，修正应写在你自己的 profile patch 里，而不是这里。
+- Profile 覆盖任一行时须提供该行的完整配置。
+- 在发送模型请求前设置凭据。缺少凭据会导致请求失败。
+- 网关使用其他模型 ID 时，可通过 `AXONHUB_MODEL` 指定。
 
 <a id="dev-note"></a>
 ### 开发备注

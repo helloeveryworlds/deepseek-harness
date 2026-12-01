@@ -1,6 +1,16 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
+# Bilingual-pair consistency record for 2026-09-02-axonhub-gateway-bundle.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-02-axonhub-gateway-bundle.md
-2026-09-02-axonhub-gateway-bundle.md: faed5e667d90767de671e7fe773493eac95c8050
-2026-09-02-axonhub-gateway-bundle.zh.md: b82f26b3a62c97322c60451940520585280f4804
+/agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route:
+  en: 3aad5be691733787
+  zh: 7c4c1eb54a7ace76
+/agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route/problem:
+  en: cf64fc3a867a2eef
+  zh: 2ac53908c96052ae
+/agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route/decision:
+  en: f80e1ea75eeff026
+  zh: d2e85a3deae4ce27
+/agent-note-the-axonhub-gateway-bundle-supplies-the-shipped-default-model-route/consequences:
+  en: 9281e6f2fe52c5cb
+  zh: 5093cc534f8d7f39

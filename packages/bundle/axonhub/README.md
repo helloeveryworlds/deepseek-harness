@@ -1,5 +1,5 @@
 ---
-description: "The axonhub company-gateway layer for the shipped web and headless dsh profiles: default model access through the axonhub OpenAI-compatible gateway, for users composing or customizing a profile."
+description: "AxonHub model routing through an OpenAI-compatible gateway for the Web and headless profiles."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-axonhub` points a profile's model route at the company axonhub gateway: an OpenAI-compatible endpoint reached through the pi-ai multi-provider adapter, with `claude-opus-4-8` as the default model. The shipped `web` and `headless` profiles already include this layer between [`dsh-base`](../base/README.md) and their mode bundle, so a fresh profile talks to axonhub out of the box. The gateway key never enters the repository or the profile: every request resolves the `AXONHUB_API_KEY` environment variable through the credential seam. To route a profile differently, edit its `dsh.profile.bundles` list or override the same two rows in the profile's own patch.
+`dsh-axonhub` adds an AxonHub model route to the fork’s `web` and `headless` profiles. The bundle loads between [`dsh-base`](../base/README.md) and each mode bundle and sets AxonHub as the default provider.
 
 ## Table of Contents
 
@@ -25,11 +25,11 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-You get the gateway route automatically: the shipped `web` and `headless` profiles compose `dsh-base`, then this bundle, then the mode bundle, and first use creates those profiles for you. Export `AXONHUB_BASE_URL` and `AXONHUB_API_KEY` before launching and the default model works; a saved model selection in your settings still wins over this default.
+Set `AXONHUB_BASE_URL` to your gateway’s OpenAI-compatible API root and set `AXONHUB_API_KEY` before launching. Both variables can be set in `$DSH_HOME/.env`. The model defaults to `claude-opus-5`; set `AXONHUB_MODEL` to another gateway model ID to change the default. A model selection saved in settings takes precedence.
 
 ### A minimal custom profile
 
-To add the gateway route to a custom profile, name the bundle after `@deepseek-ai/dsh-base` — its patches repoint base rows, so those rows must exist first:
+To add the route to a custom profile, list `@deepseek-ai/dsh-axonhub` after `@deepseek-ai/dsh-base` so the shared adapter and default-model row are available:
 
 ```json
 {
@@ -43,11 +43,11 @@ To add the gateway route to a custom profile, name the bundle after `@deepseek-a
 }
 ```
 
-In-box bundles resolve from the dsh installation; `dsh plugin --profile <name> add @deepseek-ai/dsh-axonhub` records the layer in an existing profile. The profile contract is documented in the [app-boot profile section](../../boot/app-boot/README.md).
+The launcher resolves this bundle from the fork’s installation. See the [app-boot profile section](../../boot/app-boot/README.md) for profile composition.
 
 ### What you get
 
-The layer changes exactly two base rows. The `llm-pi-ai` row gains an `axonhub` provider route — protocol `openai-completions`, endpoint from `AXONHUB_BASE_URL`, model list `claude-opus-4-8`, credential reference `AXONHUB_API_KEY` — and the `agent-default-model` row selects `axonhub`/`claude-opus-4-8` as the transport-independent default. Everything else — tools, sessions, permissions — stays with [dsh-base](../base/README.md); the route's request behavior belongs to [dsh-llm-pi-ai](../../llm/llm-pi-ai/README.md).
+The bundle adds an `axonhub` provider row with the `openai-completions` protocol and selects it in `agent-default-model`. [dsh-llm-pi-ai](../../llm/llm-pi-ai/README.md) handles requests and resolves the `AXONHUB_API_KEY` credential reference.
 
 -----
 
@@ -57,24 +57,24 @@ The layer changes exactly two base rows. The `llm-pi-ai` row gains an `axonhub` 
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The bundle is a static patch document: two id-targeted patches applied over rows that [`dsh-base`](../base/README.md) inserted. It mounts no service, emits no events, and holds no mutable state; each patched row's package owns that row's behavior and invariants.
+The bundle ships a YAML patch. It inserts the provider row and patches the base model selection.
 
 ### Composition mechanics
 
-A patch replaces the targeted row's whole `config` rather than merging into it, and the layer must come after `dsh-base` so its writes win over the base rows and lose to the user's profile `cordis.patch.yml`. A `llm-pi-ai:` settings section merges per provider over this composition base, and a saved default-model selection outranks the patched default. The patch and its rationale are documented inline in [`cordis.patch.yml`](cordis.patch.yml).
+The separate provider row preserves the adapter’s other configured providers. Later profile patches can replace either row’s complete configuration.
 
 ### Source map
 
 | File | Role |
 |---|---|
-| [`cordis.patch.yml`](cordis.patch.yml) | The bundle substance: the two gateway patch entries, with rationale as inline comments |
+| [`cordis.patch.yml`](cordis.patch.yml) | Provider row and default-model patch |
 | [`src/index.ts`](src/index.ts) | Package entry; carries no runtime API |
-| — | No runtime invariant companion is published; the package is a static patch-list carrier (a YAML document of patches against rows owned by other packages), so it mounts no service, emits no events, and owns no mutable relation to check. Each patched row's own package carries that row's invariants. |
-| [`tests/axonhub.spec.ts`](tests/axonhub.spec.ts) | Manifest declaration and key-free patch checks |
+| — | The mounted plugins own their runtime invariants. |
+| [`tests/axonhub.spec.ts`](tests/axonhub.spec.ts) | Bundle manifest, provider row, and default-model agreement |
 
 ### Invariant ownership
 
-No invariant companion is published because the package is a static patch-list carrier: each patched row's package owns that row's invariants, and the bundle owns no mutable relation to check.
+The bundle owns composition. The adapter and default-model plugins own their runtime invariants.
 
 </details>
 
@@ -96,22 +96,22 @@ Read these pages when you want to go deeper into profiles, the adapter that serv
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through each patched row's package, which owns that row's model-facing behavior.
+Indirectly, through the provider and model selected by the composition.
 
 #### KV Cache effect
 
-The bundle itself adds no request prefix; each patched row's package owns any cache effect.
+The provider and selected model determine request caching.
 
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
 
 
-These limits tell you when the gateway layer needs extra care. They are current package constraints, not a general comparison or a task backlog.
+The gateway must expose the model under the configured ID.
 
-- **Overrides replace whole settings blocks** — a later patch entry replaces the target's entire configuration, so your override must restate every setting you want to keep; nothing merges automatically.
-- **A missing key fails the request, not the boot** — the route mounts without `AXONHUB_API_KEY` set, and each model request then fails with `MISSING_CREDENTIAL`; export the variable before launching.
-- **The gateway must serve the declared model** — the patch asserts that the endpoint speaks `openai-completions` and offers `claude-opus-4-8`; a gateway that diverges fails requests at the provider, and the correction belongs in your profile patch, not here.
+- A profile override of either row supplies its complete configuration.
+- Set the credential before sending a model request. A missing credential fails the request.
+- Use `AXONHUB_MODEL` when the gateway serves the model under a different ID.
 
 <a id="dev-note"></a>
 ### Dev Note
