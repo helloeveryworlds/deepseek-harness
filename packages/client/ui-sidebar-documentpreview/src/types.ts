@@ -23,10 +23,12 @@ export interface ExcelLimits {
   timeoutMs: number
 }
 
-/** Preview limits; the browser receives each object through its synced Config and reads it once when the plugin activates. */
+/** Document preview settings synced from the Host to the browser. */
 export interface DocumentPreviewConfig {
   /** Transient Office conversion reuse within one Client connection. */
   office: Volatile<OfficeLimits>
   /** Browser spreadsheet parser limits. */
   excel: Volatile<ExcelLimits>
+  /** Absolute path to the local Obsidian vault eligible for native opening. */
+  obsidianVaultPath: Volatile<string>
 }

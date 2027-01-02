@@ -90,6 +90,11 @@
   display: flex;
 }
 
+.obsidianAction {
+  margin-inline-end: 4px;
+  white-space: nowrap;
+}
+
 .path {
   margin-right: 12px;
 }

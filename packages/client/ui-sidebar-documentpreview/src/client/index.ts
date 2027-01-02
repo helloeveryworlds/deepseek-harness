@@ -24,6 +24,7 @@ import type { WorkspaceFileParams } from '@deepseek-ai/dsh-api-workspace-files/c
 import { SummaryPreview, SummaryTitle } from './SummaryPreview.tsx'
 import { TextPreview } from './TextPreview.tsx'
 import type { TextPreviewInjected } from './TextPreview.tsx'
+import { OpenInObsidian } from './OpenInObsidian.tsx'
 import { TextTitle } from './TextTitle.tsx'
 import { TEXTPREVIEW_ID, textDefinition } from './definition.ts'
 import { textFace } from './face.ts'
@@ -93,7 +94,7 @@ export const inject = ['slots', 'locale', 'sidebarRightTabs', 'remote', 'remote.
 /**
  * Client plugin body: register the type, its dictionaries, its body, and its chip title.
  * @param ctx - client root context carrying the registry, slots, copy, and file readers.
- * @param config - Host-synced Office and Excel limits, read once here; an absent value uses the schema defaults.
+ * @param config - Host-synced preview options, including the local Obsidian vault.
  */
 export function apply(ctx: ClientContext, config: SyncedConfig<DocumentPreviewConfig>): void {
   const previews = new DocumentPreviewRegistry()
@@ -129,6 +130,10 @@ export function apply(ctx: ClientContext, config: SyncedConfig<DocumentPreviewCo
     { name: 'sidebar.right.pane.tab.title', key: TEXTPREVIEW_ID },
     TextTitle,
   )), 'ui-sidebar-documentpreview: text title')
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.document.actions', () => ctx.slots.register({
+    name: 'sidebar.right.tab.document.actions', id: 'open-in-obsidian', locale: NS,
+    inject: () => ({ hooks: { obsidianVault: config.obsidianVaultPath } }),
+  }, OpenInObsidian)), 'ui-sidebar-documentpreview: Obsidian action')
   registerText(ctx)
   registerMarkdown(ctx)
   registerHtml(ctx)

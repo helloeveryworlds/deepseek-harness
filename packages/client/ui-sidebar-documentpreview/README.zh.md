@@ -47,6 +47,8 @@ tab 使用 `fileAddressFor` 构造的 Session 地址，携带绝对路径；打�
 
 全部文本分页加载完成后，Markdown 图片通过已鉴权的 `/api/file` 路由读取绝对文件路径，以及相对于源文档所在目录的路径。相对图片等待 Host 返回文档绝对路径。URL 转义只解码一次；查询参数与片段后缀不计入文件名。HTTP(S) 图片保留原始 URL，加载失败的图片显示 alt 文本。本地图片要求应用基址为 HTTP(S) URL；图片文件不加入自动刷新依赖。
 
+将 `obsidianVaultPath` 设为本地 Obsidian 仓库的绝对路径后，预览该仓库内的 `.md` 文件时会显示「在 Obsidian 中打开」。点击按钮可通过 `obsidian://` 链接打开当前文件。路径默认为空，此时按钮隐藏。
+
 <a id="how-it-reads"></a>
 ## 怎么读
 
